@@ -60,15 +60,21 @@ description TEXT);`;
 export default async function runTableCreation() {
   try {
     // dropping the table before creating it again
-    console.log("DB OPERATION: Cleaning up old table schema...");
+    console.log(
+      "DB OPERATION: Cleaning up old table schema. (tableCreation.js)"
+    );
     await dbQuery("DROP TABLE IF EXISTS pokemon;");
 
     const result = await dbQuery(createPokemonTable);
 
     if (result.command === "CREATE") {
-      console.log("DB OPERATION: pokemon table created succesfully.");
+      console.log(
+        "DB OPERATION: pokemon table created succesfully. (tableCreation.js)"
+      );
     } else {
-      console.log("DB OPERATION: pokemon table already exists.");
+      console.log(
+        "DB OPERATION: pokemon table already exists. (tableCreation.js)"
+      );
     }
   } catch (e) {
     console.log("DB SEEDING ERROR: ", e);

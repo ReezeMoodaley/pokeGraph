@@ -13,7 +13,7 @@ const pool = new Pool({
 });
 
 pool.on("connect", () => {
-  console.log("DB OPERATION: connected to pokemondblocal");
+  console.log("DB OPERATION: connected to pokemondblocal. (createPool.js)");
 });
 
 pool.on("error", (err) => {

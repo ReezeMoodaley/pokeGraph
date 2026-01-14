@@ -2,11 +2,12 @@ import pool from "../db/createPool.js";
 
 function buildBulkInsertQuery(pokemonToCommit, tableName) {
   /* Filtering out any rows that do not have a national number */
-  const validPokemonData = pokemonToCommit.filter((p) => {
-    (p && p.national_number) || p["national_number"] || p[Object.keys(p)[0]];
-  });
 
-  if (validPokemonData.length === 0) {
+  /* const validPokemonData = pokemonToCommit.filter((p) => {
+    (p && p.national_number) || p["national_number"] || p[Object.keys(p)[0]];
+  }); */
+
+  if (pokemonToCommit.length === 0) {
     return { queryText: "", values: [] };
   }
 
@@ -21,14 +22,12 @@ function buildBulkInsertQuery(pokemonToCommit, tableName) {
 
   const columnNames = columns.join(",");
 
-  console.log("valid pokemon data: " + validPokemonData);
-
   /* Flattening the values and positional placeholders to get them ready to insert into the DB */
   const flatValues = [];
   const valuePlaceHolders = [];
   let placeholderCounter = 1;
 
-  validPokemonData.forEach((pokemonProperty) => {
+  pokemonToCommit.forEach((pokemonProperty) => {
     const rowPlaceHolders = [];
 
     columns.forEach((columnName) => {
@@ -65,9 +64,10 @@ async function seedDB(pokemonToCommit) {
 
   try {
     await client.query("BEGIN");
-    console.log(
-      `BULK INSERT TRANSACTION STARTING: (${pokemonToCommit.length} records)`
-    );
+    console.log(`BULK INSERT TRANSACTION STARTING: (seedDB)`);
+
+    /* console.log("POKEMON TO COMMIT: ", pokemonToCommit[0]);
+    console.log("TABLE NAME:", tablename); */
 
     /* BUILDS THE QUERY */
     const { queryText, values } = buildBulkInsertQuery(
@@ -75,6 +75,8 @@ async function seedDB(pokemonToCommit) {
       tablename
     );
 
+    /* console.log("THIS IS THE QUERY TEXT: ", queryText);
+     */
     if (queryText === "") {
       console.log("DB OPERATION: No data to commit.");
       return 0;

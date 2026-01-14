@@ -6,6 +6,7 @@
 
 import csv from "csv-parser";
 import fs from "fs";
+import stripBOM from "strip-bom-stream";
 const structuredData = [];
 
 export default async function parsePokeCSV(filepath) {
@@ -14,6 +15,7 @@ export default async function parsePokeCSV(filepath) {
 
     const stream = fs
       .createReadStream(filepath, { encoding: "utf16le" })
+      .pipe(stripBOM())
       .pipe(csv({ separator: "\t" }));
 
     stream.on("data", (data) => {
@@ -21,9 +23,6 @@ export default async function parsePokeCSV(filepath) {
     });
 
     stream.on("end", () => {
-      console.log(
-        `Data Written from CSV to Array: ${structuredData.length} records inserted`
-      );
       resolve(structuredData);
     });
 
